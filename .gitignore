@@ -1,0 +1,23 @@
+# Virtual environment
+.venv/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Generated files (the app recreates these)
+data/basket.db
+data/processed/
+outputs/logs/*.log
+outputs/*.png
+outputs/*.csv
+outputs/*.xlsx
+
+# Test coverage reports
+.coverage
+htmlcov/
+
+# Editor / OS clutter
+.vscode/
+.DS_Store
+Thumbs.db

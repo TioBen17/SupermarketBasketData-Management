@@ -1,0 +1,1 @@
+"""Supermarket Basket Data Management and AI-Ready Analytics System."""
