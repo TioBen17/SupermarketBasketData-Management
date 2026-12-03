@@ -27,3 +27,17 @@
 - Standardise names BEFORE merging duplicates, so different spellings merge correctly.
 - Basket = member + date (14,963 baskets).
 - Note: basket_size counts distinct items, so a basket of [milk, milk] has size 1.
+
+## 2026-12-03: Database design
+- 4 tables: members, items, baskets (= transactions), basket_items (link table).
+- Item names stored once in items; basket_items stores item_id + quantity (no repetition).
+- Dates stored as ISO text 'YYYY-MM-DD' (SQLite has no date type; ISO sorts correctly).
+- UNIQUE(member_id, purchase_date) enforces one basket per member per day, and its
+  index also serves member searches, so no separate member index needed
+  (confirmed with EXPLAIN QUERY PLAN).
+- Indexes on baskets(purchase_date) and basket_items(item_id) for date/item searches.
+- ON DELETE CASCADE (basket -> its items), RESTRICT (can't delete an item still in baskets).
+- PRAGMA foreign_keys = ON on every connection (SQLite ignores FKs otherwise).
+- All inserts parameterised (?); bulk load in one transaction with executemany.
+- connect() closes the connection in finally - sqlite3's own context manager doesn't close.
+- Check: 3,898 members, 167 items, 14,963 baskets, 38,006 basket_items; sum(quantity) = 38,765.
