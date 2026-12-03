@@ -28,3 +28,8 @@ class MemberNotFoundError(BasketSystemError):
 
 class ItemNotFoundError(BasketSystemError):
     """Raised when a requested item does not exist in the data or graph."""
+
+
+class BasketNotFoundError(BasketSystemError):
+    """Raised when a requested basket does not exist."""
+
