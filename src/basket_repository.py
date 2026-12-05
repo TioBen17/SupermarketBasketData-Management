@@ -1,6 +1,8 @@
 import logging
 from datetime import datetime
 
+import pandas as pd
+
 from src.exceptions import (
     BasketNotFoundError,
     DataValidationError,
@@ -195,6 +197,23 @@ class BasketRepository:
         if row is None:
             raise MemberNotFoundError(f"Member {member_id} does not exist")
         return dict(row)
+
+    def get_basket_items_frame(self):
+        """Every item in every basket as a DataFrame, for BasketAnalytics.
+
+        One JOIN query loads the data; the analysis is then done in pandas.
+        """
+        sql = """
+            SELECT b.basket_id, b.member_id, b.purchase_date, i.item_name, bi.quantity
+            FROM baskets AS b
+            INNER JOIN basket_items AS bi ON b.basket_id = bi.basket_id
+            INNER JOIN items        AS i  ON bi.item_id  = i.item_id
+            ORDER BY b.purchase_date, b.basket_id
+        """
+        with self._db.connect() as conn:
+            df = pd.read_sql_query(sql, conn, parse_dates=["purchase_date"])
+        logger.info("Loaded %d basket items for analysis", len(df))
+        return df
 
     def list_items(self):
         """All item names in the catalogue, alphabetically."""
