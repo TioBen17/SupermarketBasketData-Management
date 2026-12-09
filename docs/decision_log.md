@@ -68,3 +68,18 @@
   (dataset may be synthetic); raw "also bought" is biased toward popular items
   (other vegetables: 9.39% with milk vs 12.21% overall) -> need lift (Step 7).
 - Scanning approach timings recorded as baseline for the graph comparison.
+
+## 2026-12-05: Co-occurrence graph (Option A)
+- Weighted adjacency list {item: {neighbour: count}}, extended from Activity 1.
+- 167 nodes, 6,260 edges, 45.2% density.
+- recommend()/top_pairs()/most_connected() use heapq for top-k: O(d log k) vs sort O(d log d).
+- Lift added because raw counts are biased: whole milk's top-5 'also bought' by count all
+  have lift < 1 (e.g. other vegetables 0.77). Lift ranking: brandy 2.17, softener 1.85.
+- min_together threshold because lift is unstable for rare pairs.
+- BFS/DFS follow only 'strong' edges (lift >= 1, 10+ baskets): with 45% density,
+  unfiltered BFS reaches everything within 2 hops (meaningless).
+- Correctness: graph counts identical to also_bought_scan (check = True).
+- Speed: 50 queries ~83 ms (scan) vs ~2 ms (graph), ~40x faster; one-off build ~200 ms.
+- First tie-break attempt (negated character codes) was hard to read and ordered
+  names wrongly; replaced with heapq.nsmallest on (-score, name).
+- Strongest lift only 1.65 -> associations weak; with flat weekdays, suggests synthetic data.
