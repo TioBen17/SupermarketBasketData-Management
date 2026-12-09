@@ -41,3 +41,30 @@
 - All inserts parameterised (?); bulk load in one transaction with executemany.
 - connect() closes the connection in finally - sqlite3's own context manager doesn't close.
 - Check: 3,898 members, 167 items, 14,963 baskets, 38,006 basket_items; sum(quantity) = 38,765.
+
+## 2026-12-03: BasketRepository (search + CRUD)
+- Repository pattern: all search/CRUD SQL in one class; UI and analytics never write SQL.
+- search_baskets supports 6 combinable filters: member, item, start date, end date,
+  min size, max size. WHERE clause built only from fixed strings; all values use '?'.
+- Tested SQL injection ("whole milk'; DROP TABLE baskets; --") -> 0 rows, table intact.
+- Inputs validated before reaching the database (member no., YYYY-MM-DD dates,
+  quantity >= 1, item names normalised the same way as the cleaner).
+- Items must exist in the catalogue before going in a basket (prevents typos creating products).
+- Removing a basket's last item deletes the basket (no empty baskets).
+- Adding an item already in a basket increases quantity (ON CONFLICT DO UPDATE).
+- Bug found: first demo version created test member 9999, which stayed in the
+  members table after its basket was deleted (3,899 members instead of 3,898).
+  Fixed by using an existing member for the demo. Possible future work:
+  a delete_member operation, or removing members left with no baskets.
+
+  ## 2026-12-03: Analytics
+- Repository loads data with one JOIN; BasketAnalytics analyses in pandas (SQL stays in repository).
+- Popularity measured by number of baskets (not quantity) because duplicates are ambiguous;
+  quantity shown alongside.
+- filter() returns a new BasketAnalytics, so every analysis works on filtered data.
+- Support% and confidence% used (association-rule measures) -> AI relevance.
+- Findings: whole milk in 15.8% of baskets; 67% of baskets have 2 items; 205 single-item
+  baskets created by duplicate merging; basket size grew in 2015; weekdays almost flat
+  (dataset may be synthetic); raw "also bought" is biased toward popular items
+  (other vegetables: 9.39% with milk vs 12.21% overall) -> need lift (Step 7).
+- Scanning approach timings recorded as baseline for the graph comparison.
