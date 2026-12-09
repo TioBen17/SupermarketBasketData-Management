@@ -83,3 +83,10 @@
 - First tie-break attempt (negated character codes) was hard to read and ordered
   names wrongly; replaced with heapq.nsmallest on (-score, name).
 - Strongest lift only 1.65 -> associations weak; with flat weekdays, suggests synthetic data.
+
+## 2026-12-09: Optimising the graph build
+- Build took 2,223 ms on my laptop. Profiled with cProfile: ~70% of the time was
+  pandas groupby iteration (a new Series per basket), not the graph code.
+- Replaced with one pass over two plain lists into a dict of baskets.
+- Same graph (6,260 edges, check = True); build time 2,223 ms -> <94> ms.
+- Big-O unchanged; the improvement was in constant overhead.
