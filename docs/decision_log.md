@@ -90,3 +90,15 @@
 - Replaced with one pass over two plain lists into a dict of baskets.
 - Same graph (6,260 edges, check = True); build time 2,223 ms -> <94> ms.
 - Big-O unchanged; the improvement was in constant overhead.
+
+## 2026-12-09: Charts
+- 6 charts in outputs/charts/ (brief requires 3).
+- One colour-blind-safe scheme: blue = data, orange = highlight only.
+- Titles say what the chart shows; notes on each chart give caveats.
+- Monthly chart uses two panels, not a dual y-axis (different scales mislead on one chart).
+- First network chart (top 30 pairs) was unreadable: the strongest pairs mostly don't
+  connect, so it was scattered lines with overlapping labels. Replaced with a bar chart
+  of top pairs + a network of one DFS cluster (8 linked items).
+- Tried kamada_kawai_layout but it needs scipy (not in requirements) -> spring_layout with fixed seed.
+- networkx used ONLY for drawing; all graph algorithms are my own CoOccurrenceGraph.
+- matplotlib 'Agg' backend + plt.close() so charts save without windows or memory leaks.
