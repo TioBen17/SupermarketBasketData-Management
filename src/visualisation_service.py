@@ -268,3 +268,29 @@ class VisualisationService:
             self._note(fig, "Each line is a strong link (lift shown on the line; thicker = higher). "
                             "Larger dot = more strong links.")
             return self._save(fig, filename)
+        
+    # ================================================================
+    # All charts at once
+    # ================================================================
+
+    def create_all_charts(self, analytics, graph, top_k=10, min_lift=1.3, min_together=10):
+        """Create every chart and return the list of saved file paths."""
+        paths = [
+            self.top_items_chart(analytics.item_popularity(top_k)),
+            self.monthly_activity_chart(analytics.activity_over_time("M")),
+            self.basket_size_chart(analytics.basket_size_distribution()),
+            self.count_vs_lift_chart(graph.recommend("whole milk", 8, metric="count"), "whole milk"),
+            self.top_pairs_chart(graph.top_pairs(10, metric="lift", min_together=15)),
+        ]
+        # the largest strongly linked group that is still small enough to draw clearly
+        groups = graph.item_groups_dfs(min_lift=min_lift, min_together=min_together, min_group_size=4)
+        drawable = [g for g in groups if len(g) <= 12]
+        if drawable:
+            group = drawable[0]
+            paths.append(self.cluster_network_chart(
+                graph.strong_edges_within(group, min_lift, min_together),
+                f"A cluster of {len(group)} strongly linked items (found by depth-first search)",
+            ))
+        else:
+            logger.warning("No item group small enough to draw - network chart skipped")
+        return paths

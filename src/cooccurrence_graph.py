@@ -303,3 +303,17 @@ class CoOccurrenceGraph:
             if len(group) >= min_group_size:
                 groups.append(sorted(group))
         return sorted(groups, key=len, reverse=True)
+    
+    def strong_edges_within(self, items, min_lift=1.0, min_together=10):
+        """The strong links between a given set of items (each pair listed once).
+
+        Used to draw one group found by item_groups_dfs().
+        """
+        group = {self._check_item(i) for i in items}
+        edges = []
+        for a in sorted(group):
+            for b in self._strong_neighbours(a, min_lift, min_together):
+                if a < b and b in group:
+                    edges.append({"item_a": a, "item_b": b,
+                                  "lift": round(self._score(a, b, self._adjacency[a][b], "lift"), 2)})
+        return edges
