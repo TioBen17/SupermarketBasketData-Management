@@ -52,9 +52,12 @@ class TestVisualisationService(unittest.TestCase):
         self.assertEqual(len(paths), 6)
 
     def test_create_all_charts_skips_charts_without_enough_data(self):
-        # default thresholds are for the full dataset; the tiny sample has no pair in 15+ baskets
-        paths = self.charts.create_all_charts(self.analytics, self.graph, top_k=5)
+        # default thresholds are for the full dataset; the tiny sample has no pair in 15+ baskets.
+        # assertLogs checks the warnings are logged (and stops them printing during the tests)
+        with self.assertLogs("src.visualisation_service", level="WARNING") as logs:
+            paths = self.charts.create_all_charts(self.analytics, self.graph, top_k=5)
         self.assertEqual(len(paths), 4)
+        self.assertEqual(len(logs.records), 2)   # pairs chart and network chart both skipped
 
     def test_empty_data_raises(self):
         empty = pd.DataFrame()
