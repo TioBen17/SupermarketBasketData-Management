@@ -201,7 +201,7 @@ class VisualisationService:
     # 5. Strongest pairs by lift
     # ================================================================
 
-    def top_pairs_chart(self, pairs, filename="05_top_pairs_by_lift.png"):
+    def top_pairs_chart(self, pairs, min_together=15, filename="05_top_pairs_by_lift.png"):
         """Horizontal bars: item pairs most strongly associated (highest lift)."""
         if not pairs:
             raise DataValidationError("No item pairs to chart")
@@ -220,7 +220,7 @@ class VisualisationService:
             ax.set_xlim(0, max(lifts) * 1.35)
             ax.grid(axis="y", visible=False)
             ax.tick_params(axis="y", length=0)
-            self._note(fig, "Only pairs bought together in at least 15 baskets, because lift is unreliable for rare pairs.")
+            self._note(fig, f"Only pairs bought together in at least {min_together} baskets, because lift is unreliable for rare pairs.")
             return self._save(fig, filename)
 
     # ================================================================
@@ -273,15 +273,27 @@ class VisualisationService:
     # All charts at once
     # ================================================================
 
-    def create_all_charts(self, analytics, graph, top_k=10, min_lift=1.3, min_together=10):
-        """Create every chart and return the list of saved file paths."""
+    def create_all_charts(self, analytics, graph, top_k=10, min_lift=1.3, min_together=10,
+                          pairs_min_together=15):
+        """Create every chart and return the list of saved file paths.
+
+        Works on any dataset: the count-vs-lift chart uses the most popular
+        item (not a fixed name), and the thresholds can be lowered for small data.
+        """
+        top_item = analytics.item_popularity(1).iloc[0]["item_name"]
         paths = [
             self.top_items_chart(analytics.item_popularity(top_k)),
             self.monthly_activity_chart(analytics.activity_over_time("M")),
             self.basket_size_chart(analytics.basket_size_distribution()),
-            self.count_vs_lift_chart(graph.recommend("whole milk", 8, metric="count"), "whole milk"),
-            self.top_pairs_chart(graph.top_pairs(10, metric="lift", min_together=15)),
+            self.count_vs_lift_chart(graph.recommend(top_item, 8, metric="count"), top_item),
         ]
+        strong_pairs = graph.top_pairs(10, metric="lift", min_together=pairs_min_together)
+        if strong_pairs:
+            paths.append(self.top_pairs_chart(strong_pairs, min_together=pairs_min_together))
+        else:
+            logger.warning("No pairs bought together in %d+ baskets - pairs chart skipped",
+                           pairs_min_together)
+            
         # the largest strongly linked group that is still small enough to draw clearly
         groups = graph.item_groups_dfs(min_lift=min_lift, min_together=min_together, min_group_size=4)
         drawable = [g for g in groups if len(g) <= 12]

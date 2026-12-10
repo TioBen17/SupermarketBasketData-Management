@@ -33,7 +33,9 @@ class ActivityLogger:
         console_handler = logging.StreamHandler()
         console_handler.setLevel(logging.WARNING)
         console_handler.setFormatter(logging.Formatter("%(levelname)s: %(message)s"))
-        root.addHandler(console_handler)
+        # the 'activity' logger (user actions, error tracebacks) goes to the file only;
+        # the menu already shows the user a short, friendly message
+        console_handler.addFilter(lambda record: record.name != "activity")
 
         # Libraries that are very chatty at INFO level
         logging.getLogger("matplotlib").setLevel(logging.WARNING)

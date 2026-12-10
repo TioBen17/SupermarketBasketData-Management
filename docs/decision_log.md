@@ -102,3 +102,19 @@
 - Tried kamada_kawai_layout but it needs scipy (not in requirements) -> spring_layout with fixed seed.
 - networkx used ONLY for drawing; all graph algorithms are my own CoOccurrenceGraph.
 - matplotlib 'Agg' backend + plt.close() so charts save without windows or memory leaks.
+
+## 2026-12-09: Menu application
+- main.py -> UserInterface, which holds no business logic (calls the other classes).
+- _safe_run: expected errors (BasketSystemError) shown as '!' messages; unexpected errors
+  logged with traceback to activity.log; the menu never crashes.
+- Analytics and graph cached; cache cleared after any CRUD/reload (no stale results).
+- ActivityLogger: everything to the log file, only warnings/errors to the screen.
+  Existing classes needed no changes because they already used logging.getLogger(__name__).
+- ReportExporter: timestamped CSV/Excel files; safe file and sheet names; clear error if
+  the file is open in Excel. Full report = 9 sheets.
+- Delete requires typing YES.
+- Testing found: (1) invalid member number only rejected after entering all items ->
+  now checked first; (2) each error printed twice (menu + logger to console) ->
+  handled errors now logged at INFO (file only).
+- Refactor: create_all_charts() in VisualisationService and strong_edges_within() in
+  the graph, so make_charts.py and the menu share code instead of duplicating it.
