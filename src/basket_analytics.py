@@ -28,7 +28,11 @@ class BasketAnalytics:
     # ================================================================
     # Helpers
     # ================================================================
-
+    @property
+    def data(self):
+        """A copy of the (possibly filtered) basket items, e.g. to build a graph from."""
+        return self._df.copy()
+    
     @property
     def total_baskets(self):
         return self._df["basket_id"].nunique()

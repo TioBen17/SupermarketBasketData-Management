@@ -1,0 +1,10 @@
+# Streamlit settings for this project
+
+[browser]
+# Do not send anonymous usage statistics to Streamlit
+gatherUsageStats = false
+
+[theme]
+# Match the colours used in the saved PNG charts
+primaryColor = "#257de0"
+base = "light"
